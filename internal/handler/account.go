@@ -191,7 +191,9 @@ func (h *AccountHandler) GoogleCallback(w http.ResponseWriter, r *http.Request) 
 
 	_, _ = io.WriteString(w, `<!doctype html><html lang="en"><meta charset="utf-8">`+
 		`<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`+
-		`<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f2f2f7">`+
+		`<meta name="color-scheme" content="light dark">`+
+		`<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">`+
+		`<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">`+
 		`<title>Adding account</title><style>`+googleCallbackStyle+`</style>`+
 		`<script>location.replace(`+script+`)</script>`+
 		`<noscript><meta http-equiv="refresh" content="0;url=`+href+`"></noscript>`+
