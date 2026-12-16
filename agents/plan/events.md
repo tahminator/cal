@@ -56,7 +56,7 @@ Metrics: `cal_event_writes_total{operation,outcome}` (`create`, `update`, `delet
 
 ## 4. Frontend
 
-- The editor is a full-screen detail panel at `/compose/:draftId`, opened from the toolbar pencil (`/compose/new` creates a draft and replaces itself), a tap on an empty grid slot (with that start), the event view's Edit, and Drafts.
+- New events use a draggable sheet over the calendar: the toolbar pencil or a tap on an empty time-grid slot opens it (with the slot's start), and swiping up reveals the complete form without navigating away. `/compose/new` creates a draft and replaces itself with `/compose/:draftId`. Editing an event and opening a saved draft use the full-screen detail panel.
 - Fields from the top: **Title** (large), **All day**, **Starts**, **Ends** (native `date` and `time` inputs styled as eml's text fields), **Time zone** (shown when it differs from the device's, editable through a `select-field` of `Intl.supportedValuesOf("timeZone")`), **Repeat**, **Calendar** (picker with color dots), **Guests** with the **Optional guests** toggle, **Hide guest list**, **Add Google Meet**, **Location**, **Description** (plain `textarea`), **Send updates to guests** (shown when there are guests).
 - Guest fields are eml's recipient chip input renamed `guest-field.tsx`: valid typed addresses become chips on comma, space or Enter, invalid ones turn red, suggestions come from `/api/contacts`. A chip in one field can be moved to the other from its menu.
 - The header has **Cancel** (asks to keep or delete the draft when it has content), the save state ("Saved", "Saving…", "Not saved, retrying") and **Save** (disabled until the draft has a title or a guest and valid times; spinner while saving). Saving closes the editor and opens the saved event.

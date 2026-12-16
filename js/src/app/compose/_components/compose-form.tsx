@@ -12,6 +12,7 @@ interface ComposeFormProps {
   form: DraftFormState;
   calendars: Calendar[];
   deleting: boolean;
+  showTitleSection?: boolean;
   onChange: (next: DraftFormState) => void;
   onDelete: () => void;
 }
@@ -21,6 +22,7 @@ export function ComposeForm({
   form,
   calendars,
   deleting,
+  showTitleSection = true,
   onChange,
   onDelete,
 }: ComposeFormProps) {
@@ -31,7 +33,7 @@ export function ComposeForm({
 
   return (
     <div className="flex flex-col gap-5 pb-8">
-      <TitleSection form={form} onChange={onChange} />
+      {showTitleSection ? <TitleSection form={form} onChange={onChange} /> : null}
       <ComposeTimingFields form={form} zones={zones} onChange={onChange} />
       {draft.mode === "new" && writable.length > 0 ? (
         <ComposeCalendarSection form={form} writable={writable} onChange={onChange} />

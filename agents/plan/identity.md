@@ -32,7 +32,7 @@ In narrow columns (Week, or three or more overlapping events) chips drop the vid
 
 - The focused date is one store shared by every view and kept in sessionStorage, so moving dates in one view carries over to the others. It is no longer in the URL.
 - Views render from the query cache with no skeleton and no layout change while events load. After 350ms on a range, the previous and next ranges are prefetched, and the swipe neighbors render their real events.
-- The toolbar, all-day strip and tab bar are always mounted, so nothing pops in on swipe or when returning from an event. Opening an event zooms from where it was tapped and closing shrinks it back; there is no slide-in for events, the editor or quick create.
+- The toolbar, all-day strip and tab bar are always mounted, so nothing pops in on swipe or when returning from an event. Opening an event zooms from where it was tapped and closing shrinks it back; the editor has no slide-in, and new events use the draggable sheet.
 
 ## 7. Drag to reschedule
 
@@ -40,15 +40,15 @@ In narrow columns (Week, or three or more overlapping events) chips drop the vid
 - On release the event moves at once and a dialog asks to confirm. When the event has guests, the dialog has an "Email guests about the change" switch, on by default. Recurring events move only that occurrence. Cancel puts it back.
 - Confirming creates an edit draft for the instance, sets the new times and saves it. On failure the event moves back, the draft is deleted and a toast explains why.
 
-## 8. Event editor and quick create
+## 8. Event editor and new event sheet
 
 - New and edit event use grouped cards: title, location and Meet; all day, separate date and time fields, time zone and repeat; guests; notes; and a Discard row.
-- The quick create grabber is real: drag it up or tap it to open the full editor, drag it down to dismiss.
+- New events open in a draggable sheet over the calendar. The peek shows the title, location and Meet controls; dragging or tapping the grabber expands the same sheet to expose the remaining fields, and dragging down dismisses it without deleting the draft.
 - Search results are grouped by day. Route errors show a recoverable error screen, and a stale chunk after a deploy reloads once.
 
 ## 9. Instant open, optimistic edits and guest availability
 
 - me, accounts and calendars are kept in localStorage and events in the existing IndexedDB cache. On open the app restores them before the first render (capped at 600ms) and refreshes in the background, so only the very first visit shows a loader. A view with no exact cached range is filled from any cached range that overlaps it.
-- Moves, edits saved from the editor and quick creates update the cached lists right away and roll back with a toast if the server rejects them.
+- Moves, edits saved from the editor and new events update the cached lists right away and roll back with a toast if the server rejects them.
 - Pull to refresh moves the page with the finger and reveals the indicator in the gap at half speed.
-- The quick create sheet snaps between a peek and full height with a continuous drag and flick; dragging down from the peek dismisses it. It has a Guests field. As guests are added, `GET /api/freebusy` (Google free/busy through each connected account) returns their busy times for the visible range, drawn as striped blocks behind events with the guest's name.
+- The new event sheet snaps between a peek and full height with a continuous drag and flick; dragging down from the peek dismisses it. Its expanded form includes the same timing, calendar, guests and notes fields as the event editor. As guests are added, `GET /api/freebusy` returns their busy times for the visible range, drawn as striped blocks behind events with the guest's name.

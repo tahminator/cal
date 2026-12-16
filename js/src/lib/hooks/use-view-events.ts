@@ -1,7 +1,7 @@
 import { shiftDate } from "@/lib/calendar-time";
 import type { CalendarView } from "@/lib/calendar-time";
 import { viewQuery } from "@/lib/calendar-views";
-import type { GuestChip } from "@/lib/guests";
+import { useComposeAvailability } from "@/lib/hooks/compose-availability-context";
 import { useDwell } from "@/lib/hooks/use-dwell";
 import { useGuestBusy } from "@/lib/hooks/use-guest-busy";
 import { useEventsRange } from "@/lib/queries/events";
@@ -10,14 +10,10 @@ const neighborDwellMs = 350;
 
 interface ViewEventsScope {
   account: string | undefined;
-  guests?: readonly GuestChip[] | undefined;
 }
 
-export function useViewEvents(
-  view: CalendarView,
-  date: Date,
-  { account, guests = [] }: ViewEventsScope,
-) {
+export function useViewEvents(view: CalendarView, date: Date, { account }: ViewEventsScope) {
+  const { guests } = useComposeAvailability();
   const current = viewQuery(view, date);
   const dwelled = useDwell(`${view}:${current.from}:${account ?? ""}`, neighborDwellMs);
   const events = useEventsRange({ ...current, account });

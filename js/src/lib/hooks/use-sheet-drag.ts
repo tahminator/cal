@@ -94,7 +94,7 @@ function release(
 }
 
 export function useSheetDrag(onDismiss: () => void) {
-  const sheetRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
   const peekRef = useRef<HTMLDivElement>(null);
   const session = useRef<DragSession | null>(null);
   const [snap, setSnap] = useState<SheetSnap>("peek");
@@ -150,6 +150,9 @@ export function useSheetDrag(onDismiss: () => void) {
     sheetRef,
     peekRef,
     snap,
+    toggle: () => {
+      settleTo(snapRef.current === "full" ? "peek" : "full");
+    },
     dragHandlers: {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button !== 0 || isInteractiveChild(event.target)) {
