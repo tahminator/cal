@@ -48,7 +48,7 @@ export function preservedViewSearch(search: string): string {
   const params = new URLSearchParams(search);
   const kept = new URLSearchParams();
 
-  for (const key of ["date", "account"]) {
+  for (const key of ["account"]) {
     const value = params.get(key);
 
     if (value !== null && value !== "") {

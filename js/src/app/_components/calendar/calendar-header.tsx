@@ -35,7 +35,7 @@ export function CalendarHeader({ view, shortcuts }: CalendarHeaderProps) {
     backLabel: cal.backLabel,
   });
 
-  if (cal.accounts.length === 0) {
+  if (cal.accountsLoaded && cal.accounts.length === 0) {
     return null;
   }
 

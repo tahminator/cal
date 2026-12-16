@@ -2,13 +2,12 @@ import { CalendarViewShell } from "@/app/_components/calendar/calendar-view-shel
 import { QuickCreateSheet } from "@/app/_components/calendar/quick-create-sheet";
 import { SwipePager } from "@/app/_components/calendar/swipe-pager";
 import { TimeGrid } from "@/app/_components/calendar/time-grid";
-import { TimeGridSkeleton } from "@/components/skeletons";
-import { viewDays, viewQuery } from "@/lib/calendar-views";
+import { viewDays } from "@/lib/calendar-views";
 import type { CalendarView } from "@/lib/calendar-views";
 import { useCalendarState } from "@/lib/hooks/use-calendar-state";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
 import { useQuickCreate } from "@/lib/hooks/use-quick-create";
-import { useEventsRange } from "@/lib/queries/events";
+import { useViewEvents } from "@/lib/hooks/use-view-events";
 
 const errorTitles: Partial<Record<CalendarView, string>> = {
   day: "Couldn’t load day",
@@ -25,8 +24,12 @@ export function TimeGridView({ view }: { view: CalendarView }) {
   const { date, today, step, openDay } = useFocusedDate();
   const cal = useCalendarState();
   const quick = useQuickCreate();
-  const events = useEventsRange({ ...viewQuery(view, date), account: cal.scope.accountId });
-  const currentEvents = events.data?.items ?? [];
+  const {
+    events,
+    items: currentEvents,
+    prevItems,
+    nextItems,
+  } = useViewEvents(view, date, cal.scope.accountId);
 
   const renderNeighbor = (direction: -1 | 1) => {
     const count = viewStepDays[view] ?? 1;
@@ -39,7 +42,7 @@ export function TimeGridView({ view }: { view: CalendarView }) {
     return (
       <TimeGrid
         days={viewDays(view, anchor)}
-        events={currentEvents}
+        events={direction === -1 ? prevItems : nextItems}
         today={today}
         calendarColors={cal.calendarColors}
         onSelectEvent={cal.openEvent}
@@ -60,12 +63,12 @@ export function TimeGridView({ view }: { view: CalendarView }) {
         next={renderNeighbor(1)}
       >
         <CalendarViewShell
-          pending={events.isPending}
+          pending={false}
           error={events.error}
           hasData={events.data !== undefined}
           errorTitle={errorTitles[view] ?? "Couldn’t load events"}
           onRetry={events.refetch}
-          skeleton={<TimeGridSkeleton />}
+          skeleton={null}
         >
           <TimeGrid
             days={viewDays(view, date)}

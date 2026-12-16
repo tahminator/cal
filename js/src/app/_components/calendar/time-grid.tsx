@@ -160,12 +160,8 @@ function AllDayStrip({
   calendarColors: ReadonlyMap<string, string>;
   onSelectEvent: (event: Event) => void;
 }) {
-  if (spans.length === 0) {
-    return null;
-  }
-
   return (
-    <div className="flex pb-1.5">
+    <div className="flex min-h-6.5 pb-1.5">
       <div className="w-14 shrink-0" />
       <div className="grid flex-1 gap-0.5 px-px" style={columnsStyle(days.length)}>
         {spans.map((span) => (
@@ -233,7 +229,7 @@ export function TimeGrid({
 
   return (
     <div className="flex flex-col" style={{ "--hour-height": hourHeightValue() }}>
-      <div className="sticky top-[calc(env(safe-area-inset-top)+3.375rem)] z-10 border-b border-border/40 bg-background/85 backdrop-blur-md">
+      <div className="sticky top-[calc(env(safe-area-inset-top)+3.375rem)] z-10 border-b toolbar-uniform">
         <DayHeaders days={days} today={today} onSelectDay={onSelectDay} />
         <AllDayStrip
           days={days}

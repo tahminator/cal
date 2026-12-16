@@ -1,6 +1,7 @@
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 
 import { $api } from "@/lib/api/client";
+import type { Event } from "@/lib/types/api";
 
 export interface EventsRangeParams {
   from: string;
@@ -39,6 +40,20 @@ export function useEvent(eventId: string) {
     { params: { path: { eventId } } },
     { enabled: eventId !== "" },
   );
+}
+
+export function usePrimeEvent() {
+  const queryClient = useQueryClient();
+
+  return (event: Event) => {
+    const { queryKey } = $api.queryOptions("get", "/api/events/{eventId}", {
+      params: { path: { eventId: event.id } },
+    });
+
+    if (queryClient.getQueryData(queryKey) === undefined) {
+      queryClient.setQueryData(queryKey, event, { updatedAt: 0 });
+    }
+  };
 }
 
 export function useOpenEvent() {

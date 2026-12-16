@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 
 export const pointerFine = "[@media(hover:hover)_and_(pointer:fine)]:inline-flex";
 
+const toolbarButton = "size-12 text-foreground [&_svg]:size-6";
+
 interface ToolbarActionsProps {
   refreshing: boolean;
   onRefresh?: (() => void) | undefined;
@@ -29,7 +31,7 @@ export function ToolbarActions({ refreshing, onRefresh }: ToolbarActionsProps) {
         <Button
           variant="ghost"
           size="icon-lg"
-          className={cn("hidden text-foreground", pointerFine)}
+          className={cn("hidden", toolbarButton, pointerFine)}
           aria-label="Refresh"
           disabled={refreshing}
           onClick={onRefresh}
@@ -40,7 +42,7 @@ export function ToolbarActions({ refreshing, onRefresh }: ToolbarActionsProps) {
       <Button
         variant="ghost"
         size="icon-lg"
-        className="text-foreground"
+        className={toolbarButton}
         aria-label="Today"
         aria-keyshortcuts="t"
         onClick={() => {
@@ -51,19 +53,19 @@ export function ToolbarActions({ refreshing, onRefresh }: ToolbarActionsProps) {
           <CalendarIcon />
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0.75 text-center text-[0.5625rem] leading-none font-bold tabular-nums"
+            className="absolute inset-x-0 bottom-1 text-center text-[0.625rem] leading-none font-bold tabular-nums"
           >
             {formatDayOfMonth(today)}
           </span>
         </span>
       </Button>
-      <Button variant="ghost" size="icon-lg" className="text-foreground" asChild>
+      <Button variant="ghost" size="icon-lg" className={toolbarButton} asChild>
         <Link to="/search" state={{ backLabel }} aria-label="Search" aria-keyshortcuts="/">
           <SearchIcon />
         </Link>
       </Button>
       {canCompose ? (
-        <Button variant="ghost" size="icon-lg" className="text-foreground" asChild>
+        <Button variant="ghost" size="icon-lg" className={toolbarButton} asChild>
           <Link
             to={newEventPath(date, today)}
             state={{ backLabel }}
@@ -77,15 +79,15 @@ export function ToolbarActions({ refreshing, onRefresh }: ToolbarActionsProps) {
         <Button
           variant="ghost"
           size="icon-lg"
-          className="text-foreground"
+          className={toolbarButton}
           aria-label="New event"
           disabled
         >
           <PencilIcon />
         </Button>
       )}
-      <span aria-hidden="true" className="h-5 w-px bg-foreground/15" />
-      <Button variant="ghost" size="icon-lg" className="text-foreground" asChild>
+      <span aria-hidden="true" className="h-6 w-px bg-foreground/15" />
+      <Button variant="ghost" size="icon-lg" className={toolbarButton} asChild>
         <Link to="/settings" state={{ backLabel }} aria-label="Settings">
           <SettingsIcon />
         </Link>
