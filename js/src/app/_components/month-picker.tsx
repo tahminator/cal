@@ -79,8 +79,8 @@ export function MonthPicker({ date, today, onPick }: MonthPickerProps) {
                 className={cn(
                   "flex size-8 items-center justify-center rounded-full type-footnote tabular-nums",
                   isSameMonth(day, shown) ? "text-foreground" : "text-muted-foreground/60",
-                  selected && !isToday && "bg-fill font-semibold",
-                  isToday && "bg-primary font-semibold text-primary-foreground",
+                  isToday && !selected && "font-semibold text-primary",
+                  selected && "bg-primary font-semibold text-primary-foreground",
                 )}
               >
                 {formatDayOfMonth(day)}

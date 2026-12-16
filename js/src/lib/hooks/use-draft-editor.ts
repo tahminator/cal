@@ -20,6 +20,10 @@ interface EditorState {
   conflictOpen: boolean;
 }
 
+function latestVersion(editor: EditorState, loaded: EventDraft): number {
+  return Math.max(editor.version, loaded.version);
+}
+
 function resolveActiveEditor(
   loaded: EventDraft | undefined,
   editor: EditorState | null,
@@ -54,21 +58,37 @@ function useAutosaveDraft({
 }) {
   const updateDraft = useUpdateDraft();
   const debounced = useDebouncedValue(activeEditor, autosaveDelayMs);
+  const sent = useRef<EditorState | null>(null);
+  const pending = updateDraft.isPending;
 
   useEffect(() => {
-    if (debounced === null || !debounced.dirty || loaded === undefined || savingLock.current) {
+    if (
+      debounced === null ||
+      !debounced.dirty ||
+      loaded === undefined ||
+      savingLock.current ||
+      pending ||
+      sent.current === debounced
+    ) {
       return;
     }
 
+    sent.current = debounced;
     updateDraft.mutate(
       {
         params: { path: { draftId: loaded.id } },
-        body: formStateToBody(debounced.form, loaded, debounced.version),
+        body: formStateToBody(debounced.form, loaded, latestVersion(debounced, loaded)),
       },
       {
         onSuccess: (updated) => {
           setEditor((prev) =>
-            prev === null ? prev : { ...prev, dirty: false, version: updated.version },
+            prev === null
+              ? prev
+              : {
+                  ...prev,
+                  dirty: prev.form !== debounced.form,
+                  version: updated.version,
+                },
           );
         },
         onError: (error) => {
@@ -82,7 +102,7 @@ function useAutosaveDraft({
         },
       },
     );
-  }, [debounced, loaded, savingLock, setEditor, updateDraft]);
+  }, [debounced, loaded, pending, savingLock, setEditor, updateDraft]);
 
   return updateDraft;
 }
@@ -108,7 +128,7 @@ export function useDraftEditor(draftId: string) {
     try {
       const updated = await updateDraft.mutateAsync({
         params: { path: { draftId: loaded.id } },
-        body: formStateToBody(activeEditor.form, loaded, activeEditor.version),
+        body: formStateToBody(activeEditor.form, loaded, latestVersion(activeEditor, loaded)),
       });
       const event = await saveDraft.mutateAsync({ params: { path: { draftId: updated.id } } });
 

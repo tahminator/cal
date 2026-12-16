@@ -7,7 +7,7 @@ import { InlineSelect } from "@/app/compose/_components/inline-select";
 import { ListSection } from "@/components/list-section";
 import { SelectItem } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { recurrenceOptions } from "@/lib/draft-fields";
+import { recurrenceOptions, shiftEndWithStart } from "@/lib/draft-fields";
 import type { DraftFormState } from "@/lib/draft-fields";
 
 const noRepeat = "none";
@@ -39,7 +39,7 @@ export function ComposeTimingFields({
         value={form.startValue}
         allDay={form.allDay}
         onChange={(startValue) => {
-          onChange({ ...form, startValue });
+          onChange({ ...form, startValue, endValue: shiftEndWithStart(form, startValue) });
         }}
       />
       <DateTimeRow
