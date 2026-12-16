@@ -1,7 +1,7 @@
 import { useLocation, useParams } from "react-router";
 
-import { ComposeForm } from "@/app/compose/_components/compose-form";
-import { ComposeSaveButton } from "@/app/compose/_components/compose-save-button";
+import { ComposeForm } from "@/components/compose/compose-form";
+import { ComposeSaveButton } from "@/components/compose/compose-save-button";
 import { DetailPanel } from "@/components/detail-panel";
 import { ErrorState } from "@/components/error-state";
 import { FormCardSkeleton } from "@/components/skeletons";

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
-import { MonthPicker } from "@/app/_components/month-picker";
-import { FormRow, inlineInputClass } from "@/app/compose/_components/form-row";
+import { FormRow, inlineInputClass } from "@/components/compose/form-row";
+import { MonthPicker } from "@/components/month-picker";
 import { formatDateParam } from "@/lib/calendar-time";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
 import { cn } from "@/lib/utils";

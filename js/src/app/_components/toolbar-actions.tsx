@@ -4,8 +4,8 @@ import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { tabTitle } from "@/lib/back-label";
 import { formatDayOfMonth } from "@/lib/calendar-format";
-import { newEventPath } from "@/lib/compose-path";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
+import { openNewEventOn } from "@/lib/new-event-store";
 import { useCalendars } from "@/lib/queries/calendars";
 import { cn } from "@/lib/utils";
 
@@ -65,15 +65,17 @@ export function ToolbarActions({ refreshing, onRefresh }: ToolbarActionsProps) {
         </Link>
       </Button>
       {canCompose ? (
-        <Button variant="ghost" size="icon-lg" className={toolbarButton} asChild>
-          <Link
-            to={newEventPath(date, today)}
-            state={{ backLabel }}
-            aria-label="New event"
-            aria-keyshortcuts="c"
-          >
-            <PencilIcon />
-          </Link>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          className={toolbarButton}
+          aria-label="New event"
+          aria-keyshortcuts="c"
+          onClick={() => {
+            openNewEventOn(date, today);
+          }}
+        >
+          <PencilIcon />
         </Button>
       ) : (
         <Button

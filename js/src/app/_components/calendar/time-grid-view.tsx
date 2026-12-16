@@ -34,7 +34,7 @@ export function TimeGridView({ view }: { view: CalendarView }) {
     busy,
   } = useViewEvents(view, date, {
     account: cal.scope.accountId,
-    guests: quick.draft?.guests,
+    guests: quick.guests,
   });
 
   const renderNeighbor = (direction: -1 | 1) => {
@@ -91,7 +91,7 @@ export function TimeGridView({ view }: { view: CalendarView }) {
           />
         </CalendarViewShell>
       </SwipePager>
-      <GridOverlays quick={quick} reschedule={reschedule} backLabel={cal.backLabel} />
+      <GridOverlays reschedule={reschedule} />
     </>
   );
 }

@@ -94,11 +94,7 @@ export const router = createMemoryRouter(
             },
             {
               path: "/compose/new",
-              lazy: async () => {
-                const { NewComposePage } = await import("@/app/compose/new.Page");
-
-                return { Component: NewComposePage };
-              },
+              loader: () => redirect("/"),
             },
             {
               path: "/compose/:draftId",

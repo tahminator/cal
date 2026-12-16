@@ -44,7 +44,7 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function toInputValue(iso: string, allDay: boolean): string {
+export function toInputValue(iso: string, allDay: boolean): string {
   const date = new Date(iso);
 
   if (Number.isNaN(date.getTime())) {

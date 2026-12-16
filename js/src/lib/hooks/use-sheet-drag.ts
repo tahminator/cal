@@ -150,6 +150,9 @@ export function useSheetDrag(onDismiss: () => void) {
     sheetRef,
     peekRef,
     snap,
+    expand: () => {
+      settleTo("full");
+    },
     dragHandlers: {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button !== 0 || isInteractiveChild(event.target)) {

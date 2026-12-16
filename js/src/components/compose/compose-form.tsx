@@ -1,8 +1,8 @@
-import { ComposeCalendarSection } from "@/app/compose/_components/compose-calendar-section";
-import { ComposeFooter } from "@/app/compose/_components/compose-footer";
-import { ComposeGuestSection } from "@/app/compose/_components/compose-guest-section";
-import { NotesSection, TitleSection } from "@/app/compose/_components/compose-text-sections";
-import { ComposeTimingFields } from "@/app/compose/_components/compose-timing-fields";
+import { ComposeCalendarSection } from "@/components/compose/compose-calendar-section";
+import { ComposeFooter } from "@/components/compose/compose-footer";
+import { ComposeGuestSection } from "@/components/compose/compose-guest-section";
+import { NotesSection, TitleSection } from "@/components/compose/compose-text-sections";
+import { ComposeTimingFields } from "@/components/compose/compose-timing-fields";
 import { commonTimeZones } from "@/lib/draft-fields";
 import type { DraftFormState } from "@/lib/draft-fields";
 import type { Calendar, EventDraft } from "@/lib/types/api";

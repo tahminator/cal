@@ -7,11 +7,23 @@ import type { Event, EventList } from "@/lib/types/api";
 
 const listsKey = ["get", "/api/events"];
 
-export function placeholderEvent(start: Date, end: Date, summary: string): Event {
+interface PlaceholderFields {
+  start: Date;
+  end: Date;
+  summary: string;
+  calendarId?: string;
+}
+
+export function placeholderEvent({
+  start,
+  end,
+  summary,
+  calendarId = "",
+}: PlaceholderFields): Event {
   return {
     id: `${pendingPrefix}${crypto.randomUUID()}`,
     accountId: "",
-    calendarId: "",
+    calendarId,
     externalId: "",
     icalUid: "",
     status: "confirmed",

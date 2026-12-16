@@ -3,12 +3,12 @@ import { useState } from "react";
 import { CalendarsSheet } from "@/app/_components/calendar/calendars-sheet";
 import { PeriodStepper } from "@/app/_components/calendar/period-stepper";
 import { PeriodTitle } from "@/app/_components/calendar/period-title";
-import { MonthPicker } from "@/app/_components/month-picker";
+import { MonthPicker } from "@/components/month-picker";
 import type { CalendarView } from "@/lib/calendar-views";
-import { newEventPath } from "@/lib/compose-path";
 import { useCalendarState } from "@/lib/hooks/use-calendar-state";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
 import { useViewShortcuts } from "@/lib/hooks/use-view-shortcuts";
+import { openNewEventOn } from "@/lib/new-event-store";
 
 type HeaderPanel = "none" | "picker" | "calendars";
 
@@ -31,7 +31,11 @@ export function CalendarHeader({ view, shortcuts }: CalendarHeaderProps) {
       setDate(null);
     },
     step: stepView,
-    composeTo: cal.canCompose ? newEventPath(date, today) : undefined,
+    compose: cal.canCompose
+      ? () => {
+          openNewEventOn(date, today);
+        }
+      : undefined,
     backLabel: cal.backLabel,
   });
 

@@ -1,10 +1,10 @@
 import { CalendarIcon } from "lucide-react";
 import { useId } from "react";
 
-import type { SectionProps } from "@/app/compose/_components/compose-text-sections";
-import { FormRow } from "@/app/compose/_components/form-row";
-import { InlineSelect } from "@/app/compose/_components/inline-select";
 import { CalendarDot } from "@/components/calendar-dot";
+import type { SectionProps } from "@/components/compose/compose-text-sections";
+import { FormRow } from "@/components/compose/form-row";
+import { InlineSelect } from "@/components/compose/inline-select";
 import { ListSection } from "@/components/list-section";
 import { SelectItem } from "@/components/ui/select";
 import type { Calendar } from "@/lib/types/api";

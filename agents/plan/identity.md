@@ -43,7 +43,7 @@ In narrow columns (Week, or three or more overlapping events) chips drop the vid
 ## 8. Event editor and quick create
 
 - New and edit event use grouped cards: title, location and Meet; all day, separate date and time fields, time zone and repeat; guests; notes; and a Discard row.
-- The quick create grabber is real: drag it up or tap it to open the full editor, drag it down to dismiss.
+- There is no full-page new event screen. The New event button, the `c` shortcut and tapping empty grid space all open the new event sheet; `/compose/new` redirects to `/`. The sheet's peek shows title, time and guests next to the calendar, and swiping up reveals every other field (location, Meet, all day, dates, time zone, repeat, calendar, optional guests, notes) in place. Its state lives in a shared store, so it stays open across views, and Add creates, fills and saves a draft in one step. `/compose/:draftId` is kept for editing existing events.
 - Search results are grouped by day. Route errors show a recoverable error screen, and a stale chunk after a deploy reloads once.
 
 ## 9. Instant open, optimistic edits and guest availability
