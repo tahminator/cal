@@ -7,7 +7,7 @@ import { errorMessage } from "@/lib/errors";
 import { useAccountScope } from "@/lib/hooks/use-account-scope";
 import { useAccounts } from "@/lib/queries/accounts";
 import { useCalendars } from "@/lib/queries/calendars";
-import { useOpenEvent, usePrimeEvent } from "@/lib/queries/events";
+import { isPendingEvent, useOpenEvent, usePrimeEvent } from "@/lib/queries/events";
 import type { Account, Event } from "@/lib/types/api";
 
 function findAccount(accounts: Account[], accountId: string | undefined): Account | undefined {
@@ -41,6 +41,10 @@ export function useCalendarState() {
   const backLabel = tabTitle(location.pathname);
 
   const openEvent = async (event: Event) => {
+    if (isPendingEvent(event)) {
+      return;
+    }
+
     if (event.id !== "") {
       primeEvent(event);
       await navigate(`/events/${event.id}`, { state: { backLabel } });

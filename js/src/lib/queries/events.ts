@@ -1,4 +1,5 @@
-import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 
 import { $api } from "@/lib/api/client";
 import type { Event, EventList } from "@/lib/types/api";
@@ -11,7 +12,37 @@ export interface EventsRangeParams {
   enabled?: boolean;
 }
 
-export function useEventsRange({ from, to, account, calendar, enabled = true }: EventsRangeParams) {
+function cachedRange(
+  queryClient: QueryClient,
+  { from, to, account, calendar }: EventsRangeParams,
+): EventList | undefined {
+  const start = Date.parse(from);
+  const end = Date.parse(to);
+  const seen = new Map<string, Event>();
+  const scoped = account !== undefined && account !== "" && account !== "all";
+
+  for (const [, list] of queryClient.getQueriesData<EventList>({
+    queryKey: ["get", "/api/events"],
+  })) {
+    for (const item of list?.items ?? []) {
+      const inside = Date.parse(item.start) < end && Date.parse(item.end) > start;
+      const matches =
+        (!scoped || item.accountId === account) &&
+        (calendar === undefined || calendar === "" || item.calendarId === calendar);
+
+      if (inside && matches) {
+        seen.set(item.id, item);
+      }
+    }
+  }
+
+  return seen.size === 0 ? undefined : { from, to, items: [...seen.values()] };
+}
+
+export function useEventsRange(params: EventsRangeParams) {
+  const { from, to, account, calendar, enabled = true } = params;
+  const queryClient = useQueryClient();
+
   return $api.useQuery(
     "get",
     "/api/events",
@@ -28,7 +59,7 @@ export function useEventsRange({ from, to, account, calendar, enabled = true }: 
     {
       enabled,
       staleTime: 60_000,
-      placeholderData: keepPreviousData,
+      placeholderData: (previous) => cachedRange(queryClient, params) ?? previous,
     },
   );
 }
@@ -112,29 +143,8 @@ export function useDeleteEvent() {
   });
 }
 
-export function useMoveEventLocally() {
-  const queryClient = useQueryClient();
+export const pendingPrefix = "pending:";
 
-  return (event: Event, start: Date, end: Date) => {
-    const snapshot = queryClient.getQueriesData<EventList>({ queryKey: ["get", "/api/events"] });
-
-    queryClient.setQueriesData<EventList>({ queryKey: ["get", "/api/events"] }, (list) =>
-      list?.items === undefined
-        ? list
-        : {
-            ...list,
-            items: list.items.map((item) =>
-              item.id === event.id
-                ? { ...item, start: start.toISOString(), end: end.toISOString() }
-                : item,
-            ),
-          },
-    );
-
-    return () => {
-      for (const [key, data] of snapshot) {
-        queryClient.setQueryData(key, data);
-      }
-    };
-  };
+export function isPendingEvent(event: Pick<Event, "id">): boolean {
+  return event.id.startsWith(pendingPrefix);
 }

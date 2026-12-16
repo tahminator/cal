@@ -18,15 +18,23 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Toolbar view={view} wide={fullBleed} onRefresh={triggerSync} refreshing={syncing} />
+      <PullIndicator
+        distance={pull.distance}
+        progress={pull.progress}
+        refreshing={pull.phase === "refreshing"}
+        settling={pull.settling}
+      />
       <main
         ref={pullRef}
-        className={`relative mx-auto flex w-full flex-1 flex-col pt-1 ${fullBleed ? "max-w-5xl gap-3" : "max-w-2xl gap-6 px-4"} ${TAB_BAR_CLEARANCE}`}
+        className={`relative z-1 mx-auto flex w-full flex-1 flex-col pt-1 ${fullBleed ? "max-w-5xl gap-3" : "max-w-2xl gap-6 px-4"} ${TAB_BAR_CLEARANCE}`}
         style={{
           transform: pull.distance > 0 ? `translateY(${pull.distance}px)` : undefined,
-          transition: pull.settling && !pull.reducedMotion ? "transform 200ms ease" : undefined,
+          transition:
+            pull.settling && !pull.reducedMotion
+              ? "transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1)"
+              : undefined,
         }}
       >
-        <PullIndicator progress={pull.progress} refreshing={pull.phase === "refreshing"} />
         {reauthAccount === undefined ? null : <ReconnectBanner account={reauthAccount} />}
         {background === null ? null : (
           <LocationProvider value={background.context}>

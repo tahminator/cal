@@ -5,7 +5,7 @@ import { draftToFormState, formStateToBody } from "@/lib/draft-fields";
 import { errorMessage } from "@/lib/errors";
 import type { DragTarget } from "@/lib/hooks/use-event-drag";
 import { useCreateDraft, useDeleteDraft, useSaveDraft, useUpdateDraft } from "@/lib/queries/drafts";
-import { useMoveEventLocally } from "@/lib/queries/events";
+import { useOptimisticEvents } from "@/lib/queries/optimistic-events";
 import type { Calendar, Event } from "@/lib/types/api";
 
 export interface PendingMove {
@@ -21,7 +21,7 @@ export function useReschedule(calendars: readonly Calendar[]) {
   const updateDraft = useUpdateDraft();
   const saveDraft = useSaveDraft();
   const deleteDraft = useDeleteDraft();
-  const moveLocally = useMoveEventLocally();
+  const cache = useOptimisticEvents();
 
   const commit = async (move: PendingMove, sendUpdates: boolean) => {
     setPending(null);
@@ -68,7 +68,10 @@ export function useReschedule(calendars: readonly Calendar[]) {
               event: moved,
               start: target.start,
               end: target.end,
-              rollback: moveLocally(moved, target.start, target.end),
+              rollback: cache.patch(moved.id, {
+                start: target.start.toISOString(),
+                end: target.end.toISOString(),
+              }),
             });
           }
         : undefined,

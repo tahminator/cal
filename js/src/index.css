@@ -356,6 +356,7 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
   @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
     :root {

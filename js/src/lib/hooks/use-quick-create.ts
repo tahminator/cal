@@ -6,6 +6,7 @@ import { HOUR_MS } from "@/lib/calendar-time";
 import { draftToFormState, formStateToBody } from "@/lib/draft-fields";
 import { errorMessage } from "@/lib/errors";
 import { useCreateDraft, useSaveDraft, useUpdateDraft } from "@/lib/queries/drafts";
+import { placeholderEvent, useOptimisticEvents } from "@/lib/queries/optimistic-events";
 import type { EventDraft } from "@/lib/types/api";
 
 export interface QuickDraft {
@@ -52,6 +53,7 @@ export function useQuickCreate() {
   const navigate = useNavigate();
   const { persist, persisting } = usePersistQuickDraft();
   const saveDraft = useSaveDraft();
+  const cache = useOptimisticEvents();
   const [draft, setDraft] = useState<QuickDraft | null>(null);
 
   const save = async () => {
@@ -59,13 +61,20 @@ export function useQuickCreate() {
       return;
     }
 
+    const pending = draft;
+    const rollback = cache.insert(
+      placeholderEvent(pending.start, pending.end, pending.title.trim() || "New event"),
+    );
+
+    setDraft(null);
+
     try {
-      const stored = await persist(draft);
+      const stored = await persist(pending);
 
       await saveDraft.mutateAsync({ params: { path: { draftId: stored.id } } });
-      setDraft(null);
-      toast.success("Event saved");
     } catch (error) {
+      rollback();
+      setDraft(pending);
       toast.error("Couldn’t save event", { description: errorMessage(error) });
     }
   };
@@ -87,7 +96,7 @@ export function useQuickCreate() {
 
   return {
     draft,
-    busy: persisting || saveDraft.isPending,
+    busy: persisting,
     begin: (start: Date) => {
       setDraft((prev) => ({
         start,
