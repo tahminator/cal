@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router";
+
 import { CalendarViewShell } from "@/app/_components/calendar/calendar-view-shell";
 import { GridOverlays } from "@/app/_components/calendar/grid-overlays";
 import { SwipePager } from "@/app/_components/calendar/swipe-pager";
@@ -6,7 +8,6 @@ import { viewDays } from "@/lib/calendar-views";
 import type { CalendarView } from "@/lib/calendar-views";
 import { useCalendarState } from "@/lib/hooks/use-calendar-state";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
-import { useQuickCreate } from "@/lib/hooks/use-quick-create";
 import { useReschedule } from "@/lib/hooks/use-reschedule";
 import { useViewEvents } from "@/lib/hooks/use-view-events";
 
@@ -22,9 +23,9 @@ const viewStepDays: Partial<Record<CalendarView, number>> = {
 };
 
 export function TimeGridView({ view }: { view: CalendarView }) {
+  const navigate = useNavigate();
   const { date, today, step, openDay } = useFocusedDate();
   const cal = useCalendarState();
-  const quick = useQuickCreate();
   const reschedule = useReschedule(cal.calendars);
   const {
     events,
@@ -34,7 +35,6 @@ export function TimeGridView({ view }: { view: CalendarView }) {
     busy,
   } = useViewEvents(view, date, {
     account: cal.scope.accountId,
-    guests: quick.draft?.guests,
   });
 
   const renderNeighbor = (direction: -1 | 1) => {
@@ -81,17 +81,23 @@ export function TimeGridView({ view }: { view: CalendarView }) {
             events={currentEvents}
             today={today}
             calendarColors={cal.calendarColors}
-            draft={quick.draft}
             busy={busy}
             onSelectEvent={cal.openEvent}
             onSelectDay={view === "day" ? undefined : openDay}
-            onSelectSlot={cal.canCompose ? quick.begin : undefined}
-            onDraftChange={quick.setRange}
+            onSelectSlot={
+              cal.canCompose
+                ? (start) => {
+                    void navigate(`/compose/new?start=${encodeURIComponent(start.toISOString())}`, {
+                      state: { backLabel: cal.backLabel },
+                    });
+                  }
+                : undefined
+            }
             onMoveEvent={reschedule.handlerFor}
           />
         </CalendarViewShell>
       </SwipePager>
-      <GridOverlays quick={quick} reschedule={reschedule} backLabel={cal.backLabel} />
+      <GridOverlays reschedule={reschedule} />
     </>
   );
 }

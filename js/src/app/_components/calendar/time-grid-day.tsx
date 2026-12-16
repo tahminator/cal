@@ -1,6 +1,5 @@
 import { BusyBlocks } from "@/app/_components/calendar/busy-blocks";
 import type { BusyMinutes } from "@/app/_components/calendar/busy-blocks";
-import { DraftBlock } from "@/app/_components/calendar/time-grid-draft";
 import { EventChip } from "@/components/event-chip";
 import { formatTime, formatTimeRange } from "@/lib/calendar-format";
 import { minutesToOffset } from "@/lib/calendar-layout";
@@ -15,11 +14,6 @@ const slotStepMinutes = 30;
 const slotsPerHour = 60 / slotStepMinutes;
 
 export { busyForDay } from "@/app/_components/calendar/busy-blocks";
-
-export interface DraftMinutes {
-  start: number;
-  end: number;
-}
 
 export function eventKey(event: Event): string {
   return event.id === "" ? event.externalId : event.id;
@@ -136,30 +130,24 @@ function PlacedEvent({
 export function DayColumn({
   day,
   hours,
-  totalMinutes,
   wide,
   placements,
   nowMinutes,
-  draft,
   busy,
   calendarColors,
   onSelectEvent,
   onSelectSlot,
-  onDraftChange,
   onMoveEvent,
 }: {
   day: Date;
   hours: readonly Date[];
-  totalMinutes: number;
   wide: boolean;
   placements: readonly TimedPlacement<Event>[];
   nowMinutes: number | null;
-  draft: DraftMinutes | null;
   busy: readonly BusyMinutes[];
   calendarColors: ReadonlyMap<string, string>;
   onSelectEvent: (event: Event) => void;
   onSelectSlot?: ((start: Date) => void) | undefined;
-  onDraftChange?: ((start: number, end: number) => void) | undefined;
   onMoveEvent?: ((event: Event) => MoveEventHandler | undefined) | undefined;
 }) {
   return (
@@ -194,15 +182,6 @@ export function DayColumn({
           onMoveEvent={onMoveEvent?.(placement.item)}
         />
       ))}
-
-      {draft === null || onDraftChange === undefined ? null : (
-        <DraftBlock
-          start={draft.start}
-          end={draft.end}
-          total={totalMinutes}
-          onChange={onDraftChange}
-        />
-      )}
 
       {nowMinutes === null ? null : <NowIndicator minutes={nowMinutes} />}
     </div>

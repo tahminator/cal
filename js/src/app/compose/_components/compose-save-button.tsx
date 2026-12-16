@@ -6,7 +6,7 @@ interface ComposeSaveButtonProps {
   saving: boolean;
   autoSaving: boolean;
   disabled: boolean;
-  onSave: () => void;
+  onSave?: (() => void) | undefined;
 }
 
 export function ComposeSaveButton({

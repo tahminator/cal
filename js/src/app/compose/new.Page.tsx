@@ -1,11 +1,10 @@
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
-import { DetailPanel } from "@/components/detail-panel";
+import { ComposeSheet } from "@/app/compose/_components/compose-sheet";
 import { FormCardSkeleton } from "@/components/skeletons";
 import { HOUR_MS } from "@/lib/calendar-time";
 import { errorMessage } from "@/lib/errors";
-import { useBackLabel } from "@/lib/hooks/use-back-label";
 import { useNow } from "@/lib/hooks/use-now";
 import { useOnceWhen } from "@/lib/hooks/use-once-when";
 import { useCreateDraft } from "@/lib/queries/drafts";
@@ -25,8 +24,8 @@ function initialRange(startParam: string | null, nowMs: number): { start: string
 
 export function NewComposePage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const backLabel = useBackLabel("Back");
   const nowMs = useNow();
   const createDraft = useCreateDraft();
 
@@ -40,7 +39,7 @@ export function NewComposePage() {
         onSuccess: (draft) => {
           void navigate(`/compose/${draft.id}`, {
             replace: true,
-            state: { backLabel, entered: true },
+            state: { entered: true },
           });
         },
         onError: (error) => {
@@ -52,8 +51,21 @@ export function NewComposePage() {
   });
 
   return (
-    <DetailPanel title="New event" backLabel={backLabel} backTo="/" dismiss="close" motion="zoom">
+    <ComposeSheet
+      title="New event"
+      saving={false}
+      autoSaving={false}
+      disabled
+      onClose={() => {
+        if (location.key === "default") {
+          void navigate("/", { replace: true });
+        } else {
+          void navigate(-1);
+        }
+      }}
+      peek={<div className="mx-4 mb-4 h-14 animate-pulse rounded-2xl bg-fill" />}
+    >
       <FormCardSkeleton />
-    </DetailPanel>
+    </ComposeSheet>
   );
 }

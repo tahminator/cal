@@ -26,9 +26,9 @@ A frosted left sheet replaces the tab bar and the switcher dialog:
 - Event chips in the grid wrap their titles. The time range is shown only in views of three days or fewer, and only for unshared columns of at least 45 minutes.
 - A **+** button (circular accent-filled button, bottom right) on every view starts a new event at the next hour today, or at 9 AM on another focused day.
 
-## 4. Quick create
+## 4. New event sheet
 
-Tapping an empty half hour on the grid places a one-hour outlined block there with drag handles on its top and bottom corners. Dragging a handle moves the start or end in 15-minute steps; dragging the block moves it. A frosted sheet slides up from the bottom with **Discard** (X), **Save**, a title field, and grouped rows for the day/time and **Add guests**. **Save** creates a draft, sets its title and saves it ([events.md](events.md)). Tapping the time, **Add guests** or the grabber opens the full editor on that draft.
+The toolbar pencil and a tap on an empty time-grid slot open the same draggable new-event sheet; a grid tap uses that slot's start time. The peek shows the event time, title, location and Meet controls. Dragging or tapping the grabber expands the sheet to the full event form, so timing, calendar, guests and notes are edited in place without navigating to a separate editor.
 
 ## 5. Event view
 

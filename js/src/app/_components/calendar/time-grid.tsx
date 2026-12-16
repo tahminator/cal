@@ -1,13 +1,12 @@
 import { useRef } from "react";
 
 import { DayColumn, busyForDay, eventKey } from "@/app/_components/calendar/time-grid-day";
-import type { DraftMinutes, MoveEventHandler } from "@/app/_components/calendar/time-grid-day";
+import type { MoveEventHandler } from "@/app/_components/calendar/time-grid-day";
 import { EventChip } from "@/components/event-chip";
 import { formatDayOfMonth, formatHour, formatWeekday } from "@/lib/calendar-format";
 import { hourHeightValue, layoutSpans, layoutTimed, minutesToOffset } from "@/lib/calendar-layout";
 import type { SpanPlacement, TimedPlacement } from "@/lib/calendar-layout";
 import {
-  MINUTE_MS,
   dayRange,
   eventRange,
   formatDateParam,
@@ -17,7 +16,6 @@ import {
   overlaps,
   rangeMinutes,
 } from "@/lib/calendar-time";
-import type { DateRange } from "@/lib/calendar-time";
 import { useNow } from "@/lib/hooks/use-now";
 import { useScrollIntoViewOnce } from "@/lib/hooks/use-scroll-into-view-once";
 import type { Event } from "@/lib/types/calendar";
@@ -30,12 +28,10 @@ interface TimeGridProps {
   events: readonly Event[];
   today: Date;
   calendarColors: ReadonlyMap<string, string>;
-  draft?: DateRange | null | undefined;
   busy?: Parameters<typeof busyForDay>[0];
   onSelectEvent: (event: Event) => void;
   onSelectDay?: ((day: Date) => void) | undefined;
   onSelectSlot?: ((start: Date) => void) | undefined;
-  onDraftChange?: ((start: Date, end: Date) => void) | undefined;
   onMoveEvent?: ((event: Event) => MoveEventHandler | undefined) | undefined;
 }
 
@@ -86,14 +82,6 @@ function timedForDay(events: readonly Event[], day: Date): TimedPlacement<Event>
     });
 
   return layoutTimed(items);
-}
-
-function draftForDay(draft: DateRange | null | undefined, day: Date): DraftMinutes | null {
-  if (draft === null || draft === undefined || !overlaps(draft, dayRange(day))) {
-    return null;
-  }
-
-  return { start: minutesIntoDay(draft.start, day), end: minutesIntoDay(draft.end, day) };
 }
 
 function columnsStyle(count: number) {
@@ -212,12 +200,10 @@ export function TimeGrid({
   events,
   today,
   calendarColors,
-  draft,
   busy,
   onSelectEvent,
   onSelectDay,
   onSelectSlot,
-  onDraftChange,
   onMoveEvent,
 }: TimeGridProps) {
   const nowTimestamp = useNow();
@@ -251,37 +237,21 @@ export function TimeGrid({
         />
         <HourGutter hours={hours} />
         <div className="grid flex-1 border-r border-border/40" style={columnsStyle(days.length)}>
-          {days.map((day) => {
-            const bounds = dayRange(day);
-
-            return (
-              <DayColumn
-                key={formatDateParam(day)}
-                day={day}
-                hours={hourMarks(day)}
-                totalMinutes={rangeMinutes(bounds)}
-                wide={days.length <= 3}
-                placements={timedForDay(events, day)}
-                nowMinutes={isSameDay(day, now) ? minutesIntoDay(now, day) : null}
-                draft={draftForDay(draft, day)}
-                busy={busyForDay(busy, day)}
-                calendarColors={calendarColors}
-                onSelectEvent={onSelectEvent}
-                onSelectSlot={onSelectSlot}
-                onMoveEvent={onMoveEvent}
-                onDraftChange={
-                  onDraftChange === undefined
-                    ? undefined
-                    : (start, end) => {
-                        onDraftChange(
-                          new Date(bounds.start.getTime() + start * MINUTE_MS),
-                          new Date(bounds.start.getTime() + end * MINUTE_MS),
-                        );
-                      }
-                }
-              />
-            );
-          })}
+          {days.map((day) => (
+            <DayColumn
+              key={formatDateParam(day)}
+              day={day}
+              hours={hourMarks(day)}
+              wide={days.length <= 3}
+              placements={timedForDay(events, day)}
+              nowMinutes={isSameDay(day, now) ? minutesIntoDay(now, day) : null}
+              busy={busyForDay(busy, day)}
+              calendarColors={calendarColors}
+              onSelectEvent={onSelectEvent}
+              onSelectSlot={onSelectSlot}
+              onMoveEvent={onMoveEvent}
+            />
+          ))}
         </div>
       </div>
     </div>
