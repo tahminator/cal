@@ -5,6 +5,38 @@ import { Spinner } from "@/components/ui/spinner";
 import { slotWhenLabel } from "@/lib/calendar-format";
 import { useKeyboardInset } from "@/lib/hooks/use-keyboard-inset";
 import type { QuickDraft } from "@/lib/hooks/use-quick-create";
+import { useSheetDrag } from "@/lib/hooks/use-sheet-drag";
+
+function TitleField({
+  title,
+  onTitleChange,
+  onSave,
+}: {
+  title: string;
+  onTitleChange: (title: string) => void;
+  onSave: () => void;
+}) {
+  return (
+    <form
+      className="px-5 pt-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      <input
+        aria-label="Title"
+        placeholder="New Event"
+        value={title}
+        enterKeyHint="done"
+        onChange={(event) => {
+          onTitleChange(event.target.value);
+        }}
+        className="w-full bg-transparent type-title2 font-semibold outline-none placeholder:text-muted-foreground"
+      />
+    </form>
+  );
+}
 
 interface QuickCreateSheetProps {
   draft: QuickDraft;
@@ -24,18 +56,28 @@ export function QuickCreateSheet({
   onMoreOptions,
 }: QuickCreateSheetProps) {
   const keyboardInset = useKeyboardInset();
+  const { sheetRef, dragHandlers } = useSheetDrag({
+    onExpand: onMoreOptions,
+    onDismiss: onCancel,
+  });
 
   return (
     <section
+      ref={sheetRef}
       aria-label="New event"
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-2xl animate-in rounded-t-[26px] bg-popover/95 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-popover-foreground shadow-[0_-8px_40px_rgba(0,0,0,0.2)] backdrop-blur-xl duration-200 slide-in-from-bottom dark:ring-[0.5px] dark:ring-white/10"
       style={{ bottom: keyboardInset }}
     >
       <button
         type="button"
-        aria-label="More options"
-        onClick={onMoreOptions}
-        className="mx-auto mt-2 block h-5 w-16 outline-none"
+        aria-label="Open full editor"
+        onClick={(event) => {
+          if (event.detail === 0) {
+            onMoreOptions();
+          }
+        }}
+        {...dragHandlers}
+        className="mx-auto block h-7 w-full touch-none pt-2 outline-none"
       >
         <span className="mx-auto block h-1.25 w-9 rounded-full bg-label-tertiary" />
       </button>
@@ -54,24 +96,7 @@ export function QuickCreateSheet({
           Save
         </Button>
       </div>
-      <form
-        className="px-5 pt-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSave();
-        }}
-      >
-        <input
-          aria-label="Title"
-          placeholder="New Event"
-          value={draft.title}
-          enterKeyHint="done"
-          onChange={(event) => {
-            onTitleChange(event.target.value);
-          }}
-          className="w-full bg-transparent type-title2 font-semibold outline-none placeholder:text-muted-foreground"
-        />
-      </form>
+      <TitleField title={draft.title} onTitleChange={onTitleChange} onSave={onSave} />
       <div className="mx-4 mt-3 divide-y divide-border/40 overflow-hidden rounded-2xl bg-card/80">
         <button
           type="button"

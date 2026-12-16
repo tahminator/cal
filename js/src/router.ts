@@ -5,6 +5,7 @@ import { AuthenticatedLayout } from "@/app/_components/authenticated-layout";
 import { RootLayout } from "@/app/_components/root-layout";
 import { LoginPage } from "@/app/login.Page";
 import { WeekPage } from "@/app/week.Page";
+import { RouteError } from "@/components/route-error";
 import { clearAllEventCaches } from "@/lib/event-cache";
 import { isServerPath, reachServer } from "@/lib/pwa/server-path";
 import { createQueryClient } from "@/lib/query-client";
@@ -31,6 +32,7 @@ export const router = createMemoryRouter(
   [
     {
       Component: RootLayout,
+      ErrorBoundary: RouteError,
       children: [
         { path: "/login", Component: LoginPage },
         {
@@ -43,6 +45,7 @@ export const router = createMemoryRouter(
         },
         {
           Component: AuthenticatedLayout,
+          ErrorBoundary: RouteError,
           children: [
             { path: "/", Component: WeekPage },
             {

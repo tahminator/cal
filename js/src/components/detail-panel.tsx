@@ -48,12 +48,11 @@ export function DetailPanel({
     <div
       ref={panelRef}
       {...handlers}
-      style={motion === "zoom" ? { transformOrigin: origin } : undefined}
+      style={motion === "push" ? undefined : { transformOrigin: origin }}
       className={cn(
         "fixed inset-0 z-25 overflow-y-auto overscroll-contain bg-background",
-        motion === "zoom"
-          ? "animate-zoom-in shadow-[0_12px_48px_rgba(0,0,0,0.22)]"
-          : "animate-push-in shadow-[-12px_0_32px_rgba(0,0,0,0.18)]",
+        motion === "push" && "animate-push-in shadow-[-12px_0_32px_rgba(0,0,0,0.18)]",
+        motion === "zoom" && "animate-zoom-in shadow-[0_12px_48px_rgba(0,0,0,0.22)]",
       )}
     >
       <header className="sticky top-0 z-10 pt-[env(safe-area-inset-top)]">

@@ -7,7 +7,7 @@ const backThreshold = 0.33;
 const settle = "transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1)";
 const shrink = "transform 220ms cubic-bezier(0.4, 0, 0.6, 1), opacity 200ms ease-in";
 
-export type PanelMotion = "push" | "zoom";
+export type PanelMotion = "push" | "zoom" | "still";
 
 interface Drag {
   startX: number;
@@ -67,7 +67,7 @@ export function useSwipeBack(onBack: () => void, motion: PanelMotion = "push") {
       return;
     }
 
-    if (motion === "zoom") {
+    if (motion !== "push") {
       panelRef.current.style.transition = shrink;
       panelRef.current.style.transform = "scale(0.9)";
       panelRef.current.style.opacity = "0";
