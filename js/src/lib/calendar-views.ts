@@ -17,10 +17,10 @@ export interface CalendarViewEntry {
 }
 
 export const calendarViews: readonly CalendarViewEntry[] = [
-  { view: "schedule", path: "/", label: "Schedule" },
+  { view: "schedule", path: "/schedule", label: "Schedule" },
   { view: "day", path: "/day", label: "Day" },
   { view: "threeDay", path: "/three-day", label: "3 Day" },
-  { view: "week", path: "/week", label: "Week" },
+  { view: "week", path: "/", label: "Week" },
   { view: "month", path: "/month", label: "Month" },
 ];
 

@@ -4,7 +4,7 @@ import type { Location } from "react-router";
 import { AuthenticatedLayout } from "@/app/_components/authenticated-layout";
 import { RootLayout } from "@/app/_components/root-layout";
 import { LoginPage } from "@/app/login.Page";
-import { SchedulePage } from "@/app/schedule.Page";
+import { WeekPage } from "@/app/week.Page";
 import { clearAllEventCaches } from "@/lib/event-cache";
 import { isServerPath, reachServer } from "@/lib/pwa/server-path";
 import { createQueryClient } from "@/lib/query-client";
@@ -44,7 +44,15 @@ export const router = createMemoryRouter(
         {
           Component: AuthenticatedLayout,
           children: [
-            { path: "/", Component: SchedulePage },
+            { path: "/", Component: WeekPage },
+            {
+              path: "/schedule",
+              lazy: async () => {
+                const { SchedulePage } = await import("@/app/schedule.Page");
+
+                return { Component: SchedulePage };
+              },
+            },
             {
               path: "/day",
               lazy: async () => {
@@ -63,11 +71,7 @@ export const router = createMemoryRouter(
             },
             {
               path: "/week",
-              lazy: async () => {
-                const { WeekPage } = await import("@/app/week.Page");
-
-                return { Component: WeekPage };
-              },
+              loader: ({ request }) => redirect(`/${new URL(request.url).search}`),
             },
             {
               path: "/month",
