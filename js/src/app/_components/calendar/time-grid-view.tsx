@@ -31,7 +31,11 @@ export function TimeGridView({ view }: { view: CalendarView }) {
     items: currentEvents,
     prevItems,
     nextItems,
-  } = useViewEvents(view, date, cal.scope.accountId);
+    busy,
+  } = useViewEvents(view, date, {
+    account: cal.scope.accountId,
+    guests: quick.draft?.guests,
+  });
 
   const renderNeighbor = (direction: -1 | 1) => {
     const count = viewStepDays[view] ?? 1;
@@ -78,6 +82,7 @@ export function TimeGridView({ view }: { view: CalendarView }) {
             today={today}
             calendarColors={cal.calendarColors}
             draft={quick.draft}
+            busy={busy}
             onSelectEvent={cal.openEvent}
             onSelectDay={view === "day" ? undefined : openDay}
             onSelectSlot={cal.canCompose ? quick.begin : undefined}

@@ -10,7 +10,9 @@ export function MonthPage() {
   const { date, today, setDate } = useFocusedDate();
   const cal = useCalendarState();
   const firstDay = weekStartDay();
-  const { events, items, prevItems, nextItems } = useViewEvents("month", date, cal.scope.accountId);
+  const { events, items, prevItems, nextItems } = useViewEvents("month", date, {
+    account: cal.scope.accountId,
+  });
   const stepMonth = (direction: number) => {
     const next = shiftDate("month", date, direction);
 

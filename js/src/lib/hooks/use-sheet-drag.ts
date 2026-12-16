@@ -1,79 +1,163 @@
-import { useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 
-const expandDistance = 56;
+export type SheetSnap = "peek" | "full";
+
 const dismissDistance = 90;
 const tapSlop = 6;
-const settle = "transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+const flickVelocity = 0.5;
+const settle = "transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1)";
 
-interface SheetDragActions {
-  onExpand: () => void;
-  onDismiss: () => void;
+interface DragSession {
+  startY: number;
+  base: number;
+  lastY: number;
+  lastTime: number;
+  velocity: number;
 }
 
-function resist(offset: number): number {
-  return offset < 0 ? -Math.sqrt(-offset) * 6 : offset;
+function resist(offset: number, peek: number): number {
+  if (offset < 0) {
+    return -Math.sqrt(-offset) * 4;
+  }
+
+  return offset > peek ? peek + (offset - peek) * 0.7 : offset;
 }
 
-export function useSheetDrag({ onExpand, onDismiss }: SheetDragActions) {
+function chooseSnap(session: DragSession, offset: number, peek: number): SheetSnap | "dismiss" {
+  if (offset > peek + dismissDistance || (session.base >= peek && session.velocity > 1.2)) {
+    return "dismiss";
+  }
+
+  if (session.velocity < -flickVelocity) {
+    return "full";
+  }
+
+  if (session.velocity > flickVelocity) {
+    return "peek";
+  }
+
+  return offset < peek / 2 ? "full" : "peek";
+}
+
+function startSession(event: PointerEvent<HTMLElement>, base: number): DragSession {
+  const { clientY, timeStamp } = event;
+
+  event.currentTarget.setPointerCapture(event.pointerId);
+
+  return { startY: clientY, base, lastY: clientY, lastTime: timeStamp, velocity: 0 };
+}
+
+function track(current: DragSession, event: PointerEvent<HTMLElement>): number {
+  const { clientY, timeStamp } = event;
+  const elapsed = Math.max(1, timeStamp - current.lastTime);
+
+  current.velocity = 0.6 * ((clientY - current.lastY) / elapsed) + 0.4 * current.velocity;
+  current.lastY = clientY;
+  current.lastTime = timeStamp;
+
+  return current.base + clientY - current.startY;
+}
+
+function release(
+  current: DragSession,
+  clientY: number,
+  { peek, snap }: { peek: number; snap: SheetSnap },
+) {
+  const moved = clientY - current.startY;
+
+  if (Math.abs(moved) < tapSlop) {
+    return snap === "full" ? "peek" : "full";
+  }
+
+  return chooseSnap(current, current.base + moved, peek);
+}
+
+export function useSheetDrag(onDismiss: () => void) {
   const sheetRef = useRef<HTMLElement>(null);
-  const start = useRef<number | null>(null);
-  const offset = useRef(0);
+  const peekRef = useRef<HTMLDivElement>(null);
+  const session = useRef<DragSession | null>(null);
+  const [snap, setSnap] = useState<SheetSnap>("peek");
+  const snapRef = useRef<SheetSnap>("peek");
 
-  const place = (value: number, animate: boolean) => {
+  const peekOffset = () => {
+    const sheet = sheetRef.current;
+    const peek = peekRef.current;
+
+    return sheet === null || peek === null
+      ? 0
+      : Math.max(0, sheet.offsetHeight - peek.offsetHeight);
+  };
+
+  const place = (offset: number, animate: boolean) => {
     const sheet = sheetRef.current;
 
-    if (sheet === null) {
-      return;
+    if (sheet !== null) {
+      sheet.style.transition = animate ? settle : "none";
+      sheet.style.transform = `translateY(${offset}px)`;
     }
-
-    sheet.style.transition = animate ? settle : "none";
-    sheet.style.transform = value === 0 ? "" : `translateY(${value}px)`;
   };
 
-  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    start.current = event.clientY;
-    offset.current = 0;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (start.current === null) {
-      return;
-    }
-
-    offset.current = event.clientY - start.current;
-    place(resist(offset.current), false);
-  };
-
-  const onPointerUp = () => {
-    if (start.current === null) {
-      return;
-    }
-
-    start.current = null;
-
-    if (Math.abs(offset.current) < tapSlop) {
-      place(0, false);
-      onExpand();
-    } else if (offset.current < -expandDistance) {
-      place(-24, true);
-      onExpand();
-    } else if (offset.current > dismissDistance) {
+  const settleTo = (next: SheetSnap | "dismiss") => {
+    if (next === "dismiss") {
       place(globalThis.innerHeight, true);
       onDismiss();
-    } else {
-      place(0, true);
+
+      return;
     }
+
+    place(next === "full" ? 0 : peekOffset(), true);
+    snapRef.current = next;
+    setSnap(next);
   };
+
+  const replace = useEffectEvent((animate: boolean) => {
+    if (session.current === null) {
+      place(snapRef.current === "full" ? 0 : peekOffset(), animate);
+    }
+  });
+
+  useLayoutEffect(() => {
+    replace(false);
+
+    const peek = peekRef.current;
+    const observer = new ResizeObserver(() => {
+      replace(true);
+    });
+
+    for (const element of [peek, sheetRef.current]) {
+      if (element !== null) {
+        observer.observe(element);
+      }
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   return {
     sheetRef,
+    peekRef,
+    snap,
     dragHandlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel: onPointerUp,
+      onPointerDown: (event: PointerEvent<HTMLElement>) => {
+        session.current = startSession(event, snapRef.current === "full" ? 0 : peekOffset());
+      },
+      onPointerMove: (event: PointerEvent<HTMLElement>) => {
+        if (session.current !== null) {
+          place(resist(track(session.current, event), peekOffset()), false);
+        }
+      },
+      onPointerUp: (event: PointerEvent<HTMLElement>) => {
+        const { current } = session;
+
+        session.current = null;
+
+        if (current !== null) {
+          settleTo(release(current, event.clientY, { peek: peekOffset(), snap: snapRef.current }));
+        }
+      },
     },
   };
 }

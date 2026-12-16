@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-import { DayColumn, eventKey } from "@/app/_components/calendar/time-grid-day";
+import { DayColumn, busyForDay, eventKey } from "@/app/_components/calendar/time-grid-day";
 import type { DraftMinutes, MoveEventHandler } from "@/app/_components/calendar/time-grid-day";
 import { EventChip } from "@/components/event-chip";
 import { formatDayOfMonth, formatHour, formatWeekday } from "@/lib/calendar-format";
@@ -31,6 +31,7 @@ interface TimeGridProps {
   today: Date;
   calendarColors: ReadonlyMap<string, string>;
   draft?: DateRange | null | undefined;
+  busy?: Parameters<typeof busyForDay>[0];
   onSelectEvent: (event: Event) => void;
   onSelectDay?: ((day: Date) => void) | undefined;
   onSelectSlot?: ((start: Date) => void) | undefined;
@@ -212,6 +213,7 @@ export function TimeGrid({
   today,
   calendarColors,
   draft,
+  busy,
   onSelectEvent,
   onSelectDay,
   onSelectSlot,
@@ -262,6 +264,7 @@ export function TimeGrid({
                 placements={timedForDay(events, day)}
                 nowMinutes={isSameDay(day, now) ? minutesIntoDay(now, day) : null}
                 draft={draftForDay(draft, day)}
+                busy={busyForDay(busy, day)}
                 calendarColors={calendarColors}
                 onSelectEvent={onSelectEvent}
                 onSelectSlot={onSelectSlot}

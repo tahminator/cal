@@ -24,6 +24,7 @@ export function GridOverlays({ quick, reschedule, backLabel }: GridOverlaysProps
           draft={quick.draft}
           busy={quick.busy}
           onTitleChange={quick.setTitle}
+          onGuestsChange={quick.setGuests}
           onCancel={quick.cancel}
           onSave={quick.save}
           onMoreOptions={() => {

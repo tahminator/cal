@@ -45,3 +45,10 @@ In narrow columns (Week, or three or more overlapping events) chips drop the vid
 - New and edit event use grouped cards: title, location and Meet; all day, separate date and time fields, time zone and repeat; guests; notes; and a Discard row.
 - The quick create grabber is real: drag it up or tap it to open the full editor, drag it down to dismiss.
 - Search results are grouped by day. Route errors show a recoverable error screen, and a stale chunk after a deploy reloads once.
+
+## 9. Instant open, optimistic edits and guest availability
+
+- me, accounts and calendars are kept in localStorage and events in the existing IndexedDB cache. On open the app restores them before the first render (capped at 600ms) and refreshes in the background, so only the very first visit shows a loader. A view with no exact cached range is filled from any cached range that overlaps it.
+- Moves, edits saved from the editor and quick creates update the cached lists right away and roll back with a toast if the server rejects them.
+- Pull to refresh moves the page with the finger and reveals the indicator in the gap at half speed.
+- The quick create sheet snaps between a peek and full height with a continuous drag and flick; dragging down from the peek dismisses it. It has a Guests field. As guests are added, `GET /api/freebusy` (Google free/busy through each connected account) returns their busy times for the visible range, drawn as striped blocks behind events with the guest's name.

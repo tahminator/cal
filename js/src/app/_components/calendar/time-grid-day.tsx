@@ -1,3 +1,5 @@
+import { BusyBlocks } from "@/app/_components/calendar/busy-blocks";
+import type { BusyMinutes } from "@/app/_components/calendar/busy-blocks";
 import { DraftBlock } from "@/app/_components/calendar/time-grid-draft";
 import { EventChip } from "@/components/event-chip";
 import { formatTime, formatTimeRange } from "@/lib/calendar-format";
@@ -11,6 +13,8 @@ import { cn } from "@/lib/utils";
 
 const slotStepMinutes = 30;
 const slotsPerHour = 60 / slotStepMinutes;
+
+export { busyForDay } from "@/app/_components/calendar/busy-blocks";
 
 export interface DraftMinutes {
   start: number;
@@ -137,6 +141,7 @@ export function DayColumn({
   placements,
   nowMinutes,
   draft,
+  busy,
   calendarColors,
   onSelectEvent,
   onSelectSlot,
@@ -150,6 +155,7 @@ export function DayColumn({
   placements: readonly TimedPlacement<Event>[];
   nowMinutes: number | null;
   draft: DraftMinutes | null;
+  busy: readonly BusyMinutes[];
   calendarColors: ReadonlyMap<string, string>;
   onSelectEvent: (event: Event) => void;
   onSelectSlot?: ((start: Date) => void) | undefined;
@@ -174,6 +180,8 @@ export function DayColumn({
           />
         ),
       )}
+
+      <BusyBlocks busy={busy} />
 
       {placements.map((placement) => (
         <PlacedEvent

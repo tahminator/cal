@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { HOUR_MS } from "@/lib/calendar-time";
 import { draftToFormState, formStateToBody } from "@/lib/draft-fields";
 import { errorMessage } from "@/lib/errors";
+import type { GuestChip } from "@/lib/guests";
 import { useCreateDraft, useSaveDraft, useUpdateDraft } from "@/lib/queries/drafts";
 import { placeholderEvent, useOptimisticEvents } from "@/lib/queries/optimistic-events";
 import type { EventDraft } from "@/lib/types/api";
@@ -13,6 +14,7 @@ export interface QuickDraft {
   start: Date;
   end: Date;
   title: string;
+  guests: GuestChip[];
 }
 
 function usePersistQuickDraft() {
@@ -31,15 +33,16 @@ function usePersistQuickDraft() {
       },
     });
     const title = quick.title.trim();
+    const requiredGuests = quick.guests.filter((guest) => guest.valid);
 
-    if (title === "") {
+    if (title === "" && requiredGuests.length === 0) {
       return created;
     }
 
     return updateDraft.mutateAsync({
       params: { path: { draftId: created.id } },
       body: formStateToBody(
-        { ...draftToFormState(created), summary: title },
+        { ...draftToFormState(created), summary: title, requiredGuests },
         created,
         created.version,
       ),
@@ -102,6 +105,7 @@ export function useQuickCreate() {
         start,
         end: new Date(start.getTime() + HOUR_MS),
         title: prev?.title ?? "",
+        guests: prev?.guests ?? [],
       }));
     },
     setRange: (start: Date, end: Date) => {
@@ -109,6 +113,9 @@ export function useQuickCreate() {
     },
     setTitle: (title: string) => {
       setDraft((prev) => (prev === null ? prev : { ...prev, title }));
+    },
+    setGuests: (guests: GuestChip[]) => {
+      setDraft((prev) => (prev === null ? prev : { ...prev, guests }));
     },
     cancel: () => {
       setDraft(null);
