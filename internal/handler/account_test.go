@@ -16,7 +16,7 @@ import (
 
 func TestGoogleCallbackNavigatesImmediatelyWithContinueFallback(t *testing.T) {
 	api := handler.NewAccountHandler(nil, nil, handler.CookieConfig{})
-	req := httptest.NewRequest(http.MethodGet, "/accounts/google/callback?code=abc&state=xyz", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/accounts/google/callback?code=abc&state=xyz", nil)
 	rec := httptest.NewRecorder()
 
 	api.GoogleCallback(rec, req)
@@ -39,8 +39,14 @@ func TestGoogleFinishUsesHandoffSessionWhenStrictCookieIsMissing(t *testing.T) {
 	user := domain.User{ID: uuid.New(), TermsAcceptedAt: &acceptedAt}
 	sessions := accountSessionResolver{token: "handoff-token", user: user}
 	api := handler.NewAccountHandler(nil, sessions, handler.CookieConfig{Secure: true})
-	req := httptest.NewRequest(http.MethodGet, "/accounts/google/finish?error=access_denied", nil)
-	req.AddCookie(&http.Cookie{Name: "cal_account_session", Value: sessions.token})
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/accounts/google/finish?error=access_denied", nil)
+	req.AddCookie(&http.Cookie{
+		Name:     "cal_account_session",
+		Value:    sessions.token,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	})
 	rec := httptest.NewRecorder()
 
 	api.GoogleFinish(rec, req)
