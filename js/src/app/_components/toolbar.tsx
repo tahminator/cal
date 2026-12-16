@@ -22,8 +22,8 @@ export function Toolbar({ view, wide, onRefresh, refreshing = false }: ToolbarPr
     <header
       className={cn(
         "sticky top-0 z-20 border-b border-transparent pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-250",
-        scrolled && "toolbar-uniform",
-        scrolled && wide && "border-b-transparent",
+        scrolled && !wide && "toolbar-uniform",
+        wide && "bg-background",
       )}
     >
       <div
