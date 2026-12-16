@@ -24,6 +24,14 @@ export const calendarViews: readonly CalendarViewEntry[] = [
   { view: "month", path: "/month", label: "Month" },
 ];
 
+export const viewShortcuts: Record<CalendarView, string> = {
+  schedule: "s",
+  day: "d",
+  threeDay: "x",
+  week: "w",
+  month: "m",
+};
+
 const timeGridViews = new Set<CalendarView>(["day", "threeDay", "week"]);
 
 export function viewForPath(pathname: string): CalendarView | null {

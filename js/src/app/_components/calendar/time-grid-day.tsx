@@ -66,11 +66,13 @@ function PlacedEvent({
   placement,
   calendarColors,
   showTime,
+  narrow,
   onSelectEvent,
 }: {
   placement: TimedPlacement<Event>;
   calendarColors: ReadonlyMap<string, string>;
   showTime: boolean;
+  narrow: boolean;
   onSelectEvent: (event: Event) => void;
 }) {
   const width = 100 / placement.columns;
@@ -97,8 +99,9 @@ function PlacedEvent({
             : undefined
         }
         compact
-        wrap={roomy}
-        className="h-full items-start py-1"
+        wrap={roomy || narrow}
+        narrow={narrow}
+        className={roomy ? "h-full items-start py-1" : "h-full items-start py-0"}
         onClick={() => {
           onSelectEvent(placement.item);
         }}
@@ -157,6 +160,7 @@ export function DayColumn({
           placement={placement}
           calendarColors={calendarColors}
           showTime={wide && placement.columns === 1}
+          narrow={!wide || placement.columns > 2}
           onSelectEvent={onSelectEvent}
         />
       ))}

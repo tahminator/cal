@@ -6,7 +6,7 @@ import type { To } from "react-router";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useSwipeBack } from "@/lib/hooks/use-swipe-back";
-import { TAB_BAR_CLEARANCE } from "@/lib/tab-bar";
+import { PANEL_CLEARANCE } from "@/lib/tab-bar";
 import { cn } from "@/lib/utils";
 
 interface DetailPanelProps {
@@ -70,7 +70,7 @@ export function DetailPanel({
         </div>
       </header>
       <div
-        className={cn("mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-1", TAB_BAR_CLEARANCE)}
+        className={cn("mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-1", PANEL_CLEARANCE)}
       >
         {title === undefined ? null : <PageHeader title={title} actions={actions} />}
         {children}
