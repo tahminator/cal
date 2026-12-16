@@ -27,3 +27,21 @@ On a view, with no dialog open and focus outside a text field: **T** today, **â†
 ## 5. Grid chips
 
 In narrow columns (Week, or three or more overlapping events) chips drop the video icon, use tighter padding and wrap their titles instead of truncating to a letter. Chips shorter than 45 minutes have no vertical padding so the title stays visible.
+
+## 6. Motion and loading
+
+- The focused date is one store shared by every view and kept in sessionStorage, so moving dates in one view carries over to the others. It is no longer in the URL.
+- Views render from the query cache with no skeleton and no layout change while events load. After 350ms on a range, the previous and next ranges are prefetched, and the swipe neighbors render their real events.
+- The toolbar, all-day strip and tab bar are always mounted, so nothing pops in on swipe or when returning from an event. Opening an event zooms from where it was tapped and closing shrinks it back; there is no slide-in for events, the editor or quick create.
+
+## 7. Drag to reschedule
+
+- On Day, 3 Day and Week, a timed event on a writable calendar can be dragged (long press on touch, drag with a mouse) in 15-minute steps and across days. A time label follows the chip.
+- On release the event moves at once and a dialog asks to confirm. When the event has guests, the dialog has an "Email guests about the change" switch, on by default. Recurring events move only that occurrence. Cancel puts it back.
+- Confirming creates an edit draft for the instance, sets the new times and saves it. On failure the event moves back, the draft is deleted and a toast explains why.
+
+## 8. Event editor and quick create
+
+- New and edit event use grouped cards: title, location and Meet; all day, separate date and time fields, time zone and repeat; guests; notes; and a Discard row.
+- The quick create grabber is real: drag it up or tap it to open the full editor, drag it down to dismiss.
+- Search results are grouped by day. Route errors show a recoverable error screen, and a stale chunk after a deploy reloads once.

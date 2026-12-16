@@ -1,7 +1,7 @@
 import { useRef } from "react";
 
 import { DayColumn, eventKey } from "@/app/_components/calendar/time-grid-day";
-import type { DraftMinutes } from "@/app/_components/calendar/time-grid-day";
+import type { DraftMinutes, MoveEventHandler } from "@/app/_components/calendar/time-grid-day";
 import { EventChip } from "@/components/event-chip";
 import { formatDayOfMonth, formatHour, formatWeekday } from "@/lib/calendar-format";
 import { hourHeightValue, layoutSpans, layoutTimed, minutesToOffset } from "@/lib/calendar-layout";
@@ -35,6 +35,7 @@ interface TimeGridProps {
   onSelectDay?: ((day: Date) => void) | undefined;
   onSelectSlot?: ((start: Date) => void) | undefined;
   onDraftChange?: ((start: Date, end: Date) => void) | undefined;
+  onMoveEvent?: ((event: Event) => MoveEventHandler | undefined) | undefined;
 }
 
 function spanRange(event: Event, days: readonly Date[]): { first: number; last: number } | null {
@@ -215,6 +216,7 @@ export function TimeGrid({
   onSelectDay,
   onSelectSlot,
   onDraftChange,
+  onMoveEvent,
 }: TimeGridProps) {
   const nowTimestamp = useNow();
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -263,6 +265,7 @@ export function TimeGrid({
                 calendarColors={calendarColors}
                 onSelectEvent={onSelectEvent}
                 onSelectSlot={onSelectSlot}
+                onMoveEvent={onMoveEvent}
                 onDraftChange={
                   onDraftChange === undefined
                     ? undefined

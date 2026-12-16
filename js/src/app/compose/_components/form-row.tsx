@@ -19,7 +19,7 @@ export function FormRow({ icon, label, htmlFor, className, children }: FormRowPr
           {icon}
         </span>
       )}
-      <label htmlFor={htmlFor} className="min-w-0 flex-1 truncate type-body whitespace-nowrap">
+      <label htmlFor={htmlFor} className="flex-1 shrink-0 type-body whitespace-nowrap">
         {label}
       </label>
       {children}

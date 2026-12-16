@@ -1,7 +1,7 @@
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 
 import { $api } from "@/lib/api/client";
-import type { Event } from "@/lib/types/api";
+import type { Event, EventList } from "@/lib/types/api";
 
 export interface EventsRangeParams {
   from: string;
@@ -110,4 +110,31 @@ export function useDeleteEvent() {
       ]);
     },
   });
+}
+
+export function useMoveEventLocally() {
+  const queryClient = useQueryClient();
+
+  return (event: Event, start: Date, end: Date) => {
+    const snapshot = queryClient.getQueriesData<EventList>({ queryKey: ["get", "/api/events"] });
+
+    queryClient.setQueriesData<EventList>({ queryKey: ["get", "/api/events"] }, (list) =>
+      list?.items === undefined
+        ? list
+        : {
+            ...list,
+            items: list.items.map((item) =>
+              item.id === event.id
+                ? { ...item, start: start.toISOString(), end: end.toISOString() }
+                : item,
+            ),
+          },
+    );
+
+    return () => {
+      for (const [key, data] of snapshot) {
+        queryClient.setQueryData(key, data);
+      }
+    };
+  };
 }

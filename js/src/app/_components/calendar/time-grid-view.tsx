@@ -1,5 +1,5 @@
 import { CalendarViewShell } from "@/app/_components/calendar/calendar-view-shell";
-import { QuickCreateSheet } from "@/app/_components/calendar/quick-create-sheet";
+import { GridOverlays } from "@/app/_components/calendar/grid-overlays";
 import { SwipePager } from "@/app/_components/calendar/swipe-pager";
 import { TimeGrid } from "@/app/_components/calendar/time-grid";
 import { viewDays } from "@/lib/calendar-views";
@@ -7,6 +7,7 @@ import type { CalendarView } from "@/lib/calendar-views";
 import { useCalendarState } from "@/lib/hooks/use-calendar-state";
 import { useFocusedDate } from "@/lib/hooks/use-focused-date";
 import { useQuickCreate } from "@/lib/hooks/use-quick-create";
+import { useReschedule } from "@/lib/hooks/use-reschedule";
 import { useViewEvents } from "@/lib/hooks/use-view-events";
 
 const errorTitles: Partial<Record<CalendarView, string>> = {
@@ -24,6 +25,7 @@ export function TimeGridView({ view }: { view: CalendarView }) {
   const { date, today, step, openDay } = useFocusedDate();
   const cal = useCalendarState();
   const quick = useQuickCreate();
+  const reschedule = useReschedule(cal.calendars);
   const {
     events,
     items: currentEvents,
@@ -80,21 +82,11 @@ export function TimeGridView({ view }: { view: CalendarView }) {
             onSelectDay={view === "day" ? undefined : openDay}
             onSelectSlot={cal.canCompose ? quick.begin : undefined}
             onDraftChange={quick.setRange}
+            onMoveEvent={reschedule.handlerFor}
           />
         </CalendarViewShell>
       </SwipePager>
-      {quick.draft === null ? null : (
-        <QuickCreateSheet
-          draft={quick.draft}
-          busy={quick.busy}
-          onTitleChange={quick.setTitle}
-          onCancel={quick.cancel}
-          onSave={quick.save}
-          onMoreOptions={() => {
-            quick.openEditor(cal.backLabel);
-          }}
-        />
-      )}
+      <GridOverlays quick={quick} reschedule={reschedule} backLabel={cal.backLabel} />
     </>
   );
 }
