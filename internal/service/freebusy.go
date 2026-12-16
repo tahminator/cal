@@ -20,9 +20,14 @@ const (
 	freeBusyLookupLimit = 4 * time.Second
 )
 
+type BusyRange struct {
+	Start time.Time
+	End   time.Time
+}
+
 type GuestBusy struct {
 	Email string
-	Busy  []calendar.BusyRange
+	Busy  []BusyRange
 }
 
 type FreeBusyService struct {
@@ -85,8 +90,13 @@ func (s *FreeBusyService) Lookup(ctx context.Context, user domain.User, emails [
 			continue
 		}
 
-		sort.Slice(busy, func(i, j int) bool { return busy[i].Start.Before(busy[j].Start) })
-		result = append(result, GuestBusy{Email: email, Busy: busy})
+		ranges := make([]BusyRange, 0, len(busy))
+		for _, block := range busy {
+			ranges = append(ranges, BusyRange{Start: block.Start, End: block.End})
+		}
+
+		sort.Slice(ranges, func(i, j int) bool { return ranges[i].Start.Before(ranges[j].Start) })
+		result = append(result, GuestBusy{Email: email, Busy: ranges})
 	}
 
 	return result, nil

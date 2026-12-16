@@ -7,7 +7,6 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/tahminator/cal/internal/calendar"
 	"github.com/tahminator/cal/internal/service"
 )
 
@@ -54,7 +53,7 @@ func (h *FreeBusyHandler) Register(api huma.API) {
 	}, h.lookup)
 }
 
-func newBusyRange(busy calendar.BusyRange) BusyRange {
+func newBusyRange(busy service.BusyRange) BusyRange {
 	return BusyRange{Start: busy.Start, End: busy.End}
 }
 
