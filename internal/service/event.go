@@ -277,7 +277,7 @@ func (s *EventService) Delete(ctx context.Context, user domain.User, id uuid.UUI
 	return nil
 }
 
-func (s *EventService) Respond(ctx context.Context, user domain.User, id uuid.UUID, status domain.AttendeeStatus) (domain.Event, error) {
+func (s *EventService) Respond(ctx context.Context, user domain.User, id uuid.UUID, status domain.AttendeeStatus, comment string) (domain.Event, error) {
 	if status != domain.AttendeeStatusAccepted && status != domain.AttendeeStatusTentative && status != domain.AttendeeStatusDeclined {
 		return domain.Event{}, fmt.Errorf("%w: status must be accepted, tentative or declined", domain.ErrInvalid)
 	}
@@ -305,7 +305,7 @@ func (s *EventService) Respond(ctx context.Context, user domain.User, id uuid.UU
 		return domain.Event{}, err
 	}
 
-	updated, err := open.Provider.Respond(ctx, open.Credentials, cal.ExternalID, event.ExternalID, status)
+	updated, err := open.Provider.Respond(ctx, open.Credentials, cal.ExternalID, event.ExternalID, status, comment)
 	recordProviderCall(s.recorder, metrics.ProviderOperationRespond, err)
 	recordEventWrite(s.recorder, metrics.EventWriteRespond, err)
 

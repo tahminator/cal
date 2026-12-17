@@ -35,7 +35,7 @@ type EventReader interface {
 }
 
 type EventWriter interface {
-	Respond(ctx context.Context, user domain.User, id uuid.UUID, status domain.AttendeeStatus) (domain.Event, error)
+	Respond(ctx context.Context, user domain.User, id uuid.UUID, status domain.AttendeeStatus, comment string) (domain.Event, error)
 }
 
 type DraftStart struct {
